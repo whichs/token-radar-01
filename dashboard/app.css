@@ -99,6 +99,7 @@ tbody tr[data-selected="true"] { background: rgba(34, 211, 238, 0.1); box-shadow
 .sub { color: var(--muted); font-size: 12px; }
 .pos { color: var(--positive); }
 .neg { color: var(--negative); }
+.warn { color: var(--amber); }
 .bar { width: 120px; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #67e8f9); }
 .implied { display: flex; align-items: center; gap: var(--step-2); }

@@ -1,14 +1,16 @@
-// Token Radar's entrypoint (Node 22, standard library only): radar-2.
+// Token Radar's entrypoint (Node 22, standard library only): radar-3.
 //
-// The program reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), scores
-// every pre-token protocol with the model in lib/model.ts, writes the ranked board to
+// The program reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), fits a
+// launch-value model to the traded protocols, prices every protocol's launch odds from its peers'
+// record, ranks all 758 protocols by expected value, writes the ranked board to
 // /output/board.json, and copies this repository's dashboard/ and screenshots/ to /output. Last, it
 // writes /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
 //
 // The dashboard is a static page, no framework and no network: dashboard/index.html, dashboard/app.css
 // and dashboard/app.js read /output/data.js, which this program writes from the same board. The page
-// recomputes every row from the snapshot figures, so what it shows and what board.json carries are the
-// same arithmetic, and it derives every farm plan from the protocol's own record.
+// recomputes every row's fitted value, launch odds, expected value and net farm verdict from the
+// snapshot figures, so what it shows and what board.json carries are the same arithmetic, and it
+// derives every farm plan from the protocol's own record.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
@@ -86,6 +88,7 @@ for (const name of shots) {
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
 process.stdout.write(
-  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
+  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.candidate_size} launch candidates, ${radar.pre_token_size} pre-token, ${radar.live_size} live)\n` +
+    `token radar: fitted log(mcap) on ${radar.fit.n_traded} traded protocols: intercept ${radar.fit.coefficients[0]}, ln tvl ${radar.fit.coefficients[1]}, growth ${radar.fit.coefficients[2]}, ln age ${radar.fit.coefficients[3]} (in-sample R2 ${radar.fit.in_sample_r2}; held-out A R2 ${radar.fit.held_out[0]!.r2} MAE ${radar.fit.held_out[0]!.mae_log}, B R2 ${radar.fit.held_out[1]!.r2} MAE ${radar.fit.held_out[1]!.mae_log})\n` +
     `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')} (${dashFiles.length} files), ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
 );
